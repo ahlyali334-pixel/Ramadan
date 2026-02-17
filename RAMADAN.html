@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة عائلة محمد الرمضانية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c6a664;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+        }
+
+        /* أنماط تغيير الألوان */
+        .theme-emerald { --bg-gradient: linear-gradient(135deg, #064e3b 0%, #022c22 100%); --primary: #10b981; }
+        .theme-royal { --bg-gradient: linear-gradient(135deg, #4c1d95 0%, #2e1065 100%); --primary: #a78bfa; }
+        .theme-classic { --bg-gradient: linear-gradient(135deg, #7c2d12 0%, #441507 100%); --primary: #fb923c; }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text);
+            margin: 0; min-height: 100vh;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* لوحة التحكم العلوية */
+        .top-bar {
+            padding: 25px;
+            text-align: center;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .date-badge {
+            background: var(--primary);
+            color: #000;
+            padding: 4px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        h1 { font-family: 'Amiri', serif; font-size: 2.2rem; margin: 10px 0; color: var(--primary); }
+
+        /* تغيير الثيم */
+        .theme-selector {
+            display: flex; justify-content: center; gap: 15px; margin: 15px 0;
+        }
+        .theme-dot {
+            width: 25px; height: 25px; border-radius: 50%; border: 2px solid white; cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .theme-dot:hover { transform: scale(1.2); }
+
+        .family-card {
+            background: var(--glass);
+            margin: 20px; padding: 15px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            font-size: 0.9rem; text-align: center;
+        }
+
+        /* المحتوى الرئيسي */
+        .container { padding: 0 20px 100px 20px; max-width: 600px; margin: auto; }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h2 { font-size: 1.2rem; margin-top: 0; display: flex; align-items: center; gap: 10px; color: var(--primary); }
+
+        /* المسبحة المتطورة */
+        .tasbih-box {
+            position: relative;
+            width: 180px; height: 180px;
+            margin: 20px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--glass) 0%, transparent 70%);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+        .tasbih-box svg { position: absolute; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .tasbih-box circle {
+            fill: none; stroke: var(--primary); stroke-width: 8;
+            stroke-dasharray: 502; stroke-dashoffset: 502;
+            transition: stroke-dashoffset 0.3s;
+        }
+        #counter { font-size: 3.5rem; font-weight: 800; font-family: 'Amiri'; }
+
+        /* التهنئة */
+        .greet-item {
+            padding: 15px; border-radius: 15px; background: rgba(255,255,255,0.03);
+            margin-bottom: 12px; border-right: 4px solid var(--primary);
+        }
+        .greet-item b { color: var(--primary); display: block; margin-bottom: 5px; }
+
+        /* التنقل */
+        .nav-bar {
+            position: fixed; bottom: 20px; left: 20px; right: 20px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            display: flex; justify-content: space-around;
+            padding: 12px; z-index: 1000;
+        }
+        .nav-btn { background: none; border: none; color: #94a3b8; font-family: 'Cairo'; cursor: pointer; transition: 0.3s; }
+        .nav-btn.active { color: var(--primary); transform: translateY(-5px); font-weight: 800; }
+
+        .page { display: none; animation: slideUp 0.5s ease-out; }
+        .page.active { display: block; }
+
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* الختمة */
+        .quran-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; background: rgba(255,255,255,0.02);
+            border-radius: 12px; margin-bottom: 8px;
+        }
+        input[type="checkbox"] { accent-color: var(--primary); width: 20px; height: 20px; }
+    </style>
+</head>
+<body id="body">
+
+    <div class="top-bar">
+        <span class="date-badge" id="dateText">جاري التحميل...</span>
+        <h1>رمضان الخير</h1>
+        <div class="theme-selector">
+            <div class="theme-dot" style="background:#1e293b" onclick="setTheme('default')"></div>
+            <div class="theme-dot" style="background:#064e3b" onclick="setTheme('theme-emerald')"></div>
+            <div class="theme-dot" style="background:#4c1d95" onclick="setTheme('theme-royal')"></div>
+            <div class="theme-dot" style="background:#7c2d12" onclick="setTheme('theme-classic')"></div>
+        </div>
+        <div class="family-card">
+            عائلة محمد 🌙 داليا 🌙 علي 🌙 إسلام 🌙 رويدا
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="home" class="page active">
+            <div class="card">
+                <h2>✨ ذكر الساعة</h2>
+                <p id="zekr" style="font-family: 'Amiri'; font-size: 1.6rem; text-align: center; line-height: 1.6;">"سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته"</p>
+                <button onclick="nextZekr()" style="background:var(--primary); border:none; width:100%; padding:10px; border-radius:12px; font-weight:bold; cursor:pointer;">تغيير الذكر</button>
+            </div>
+            
+            <div class="card">
+                <h2>📖 متابعة الختمة</h2>
+                <div id="quranGrid"></div>
+            </div>
+        </div>
+
+        <div id="tasbih" class="page">
+            <div class="card" style="text-align: center;">
+                <h2>📿 المسبحة الذكية</h2>
+                <div class="tasbih-box" onclick="inc()">
+                    <svg viewBox="0 0 170 170">
+                        <circle cx="85" cy="85" r="80" id="progressCircle"></circle>
+                    </svg>
+                    <div id="counter">0</div>
+                </div>
+                <p style="opacity:0.7">اضغط على الدائرة للتسبيح</p>
+                <button onclick="reset()" style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:bold;">تصفير العداد</button>
+            </div>
+        </div>
+
+        <div id="greet" class="page">
+            <div class="card">
+                <h2>💌 برقيات العائلة</h2>
+                <div class="greet-item"><b>بابا:</b> رمضانك مبارك يا سندنا، جعلنا الله وإياك من عتقائه.</div>
+                <div class="greet-item"><b>ماما:</b> كل عام وأنتِ جنة البيت ونوره، تقبل الله منكِ.</div>
+                <div class="greet-item"><b>اخويا:</b> كل عام وأنت إلى الله أقرب يا إسلام.</div>
+                <div class="greet-item"><b>اختى:</b> يا فراشة رمضان، صياماً مقبولاً يا رويدا.</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav-bar">
+        <button class="nav-btn active" onclick="tab('home', this)">🏠 الأساسية</button>
+        <button class="nav-btn" onclick="tab('tasbih', this)">📿 المسبحة</button>
+        <button class="nav-btn" onclick="tab('greet', this)">💌 التهنئة</button>
+    </nav>
+
+    <script>
+        // تغيير الثيم
+        function setTheme(t) {
+            const b = document.getElementById('body');
+            b.className = (t === 'default') ? '' : t;
+        }
+
+        // التاريخ
+        document.getElementById('dateText').innerText = new Date().toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long'});
+
+        // المسبحة
+        let c = localStorage.getItem('c') || 0;
+        const circle = document.getElementById('progressCircle');
+        function updateTasbih() {
+            document.getElementById('counter').innerText = c;
+            let offset = 502 - ( (c % 33) / 33 * 502);
+            circle.style.strokeDashoffset = offset;
+            localStorage.setItem('c', c);
+        }
+        function inc() { 
+            c++; 
+            if(navigator.vibrate) navigator.vibrate(40);
+            updateTasbih(); 
+        }
+        function reset() { c = 0; updateTasbih(); }
+        updateTasbih();
+
+        // التبويبات
+        function tab(id, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // الختمة
+        const grid = document.getElementById('quranGrid');
+        for(let i=1; i<=30; i++) {
+            const isChecked = localStorage.getItem('day'+i) === 'true' ? 'checked' : '';
+            grid.innerHTML += `
+                <div class="quran-item">
+                    <span>الجزء ${i}</span>
+                    <input type="checkbox" ${isChecked} onchange="localStorage.setItem('day'+${i}, this.checked)">
+                </div>`;
+        }
+
+        // الأذكار
+        const azkar = ["اللهم إنك عفو تحب العفو فاعفُ عنا", "يا حي يا قيوم برحمتك أستغيث", "لا حول ولا قوة إلا بالله", "اللهم صلِ على محمد"];
+        let aIndex = 0;
+        function nextZekr() {
+            aIndex = (aIndex + 1) % azkar.length;
+            document.getElementById('zekr').innerText = azkar[aIndex];
+        }
+    </script>
+</body>
+</html>
